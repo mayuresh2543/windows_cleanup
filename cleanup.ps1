@@ -175,6 +175,46 @@
     Skips Windows Defender scan history and support logs.
 .PARAMETER SkipCryptnetCache
     Skips Windows Cryptnet certificate URL cache.
+.PARAMETER SkipLocalLowTemp
+    Skips User AppData\LocalLow\Temp and user-mode WER report queues.
+.PARAMETER SkipPkgMgrLogs
+    Skips WinGet diagnostic logs and Chocolatey log files.
+.PARAMETER SkipBrowserCrashpad
+    Skips Chrome, Edge, and Brave Crashpad reports and BrowserMetrics.
+.PARAMETER SkipGameLogs
+    Skips Steam and Epic Games Launcher diagnostic logs.
+.PARAMETER SkipUwpAppCaches
+    Skips Xbox Gaming App and Windows Photos UWP LocalCache.
+.PARAMETER SkipOutlookLogs
+    Skips New Outlook (Olk) diagnostic logs.
+.PARAMETER SkipAppCrashpad
+    Skips Discord, Slack, VS Code, and Cursor Crashpad reports.
+.PARAMETER SkipDesktopExtras
+    Skips GitHub Desktop cache and VLC album art cache.
+.PARAMETER SkipSpotifyBrowser
+    Skips Spotify embedded browser and GPU caches.
+.PARAMETER SkipThunderbird
+    Skips Mozilla Thunderbird mail and startup caches.
+.PARAMETER SkipIdeExtensionCache
+    Skips VS Code, Cursor, and Windsurf CachedExtensionVSIXs and logs.
+.PARAMETER SkipBun
+    Skips Bun JavaScript runtime package cache.
+.PARAMETER SkipDeno
+    Skips Deno dependency and generated caches.
+.PARAMETER SkipPoetry
+    Skips Python Poetry package cache.
+.PARAMETER SkipVisualStudioCache
+    Skips Visual Studio MEF ComponentModelCache and ImageLibrary.
+.PARAMETER SkipGameEngineCache
+    Skips Unreal Engine DerivedDataCache and Unity UPM cache.
+.PARAMETER SkipVcpkg
+    Skips vcpkg C++ binary archives and downloads cache.
+.PARAMETER SkipAfterEffectsCache
+    Skips Adobe After Effects Disk Cache.
+.PARAMETER SkipWslCompact
+    Skips WSL2 ext4.vhdx virtual disk compaction.
+.PARAMETER SkipWdiLogs
+    Skips Windows Diagnostic Infrastructure (WDI) log files.
 .EXAMPLE
     .\cleanup.ps1
 .EXAMPLE
@@ -202,6 +242,8 @@ param(
     [switch]$SkipStoreCache,
     [switch]$SkipFontCache,
     [switch]$SkipGpuInstallers,
+    [switch]$SkipLocalLowTemp,
+    [switch]$SkipPkgMgrLogs,
     
     # Category: Browsers
     [switch]$SkipBrowsers,
@@ -212,6 +254,7 @@ param(
     [switch]$SkipWebView2,
     [switch]$SkipOpera,
     [switch]$SkipVivaldi,
+    [switch]$SkipBrowserCrashpad,
     
     # Category: Games
     [switch]$SkipGames,
@@ -222,6 +265,7 @@ param(
     [switch]$SkipBattleNet,
     [switch]$SkipRiot,
     [switch]$SkipMinecraft,
+    [switch]$SkipGameLogs,
     
     # Category: Apps
     [switch]$SkipMediaApps,
@@ -236,6 +280,12 @@ param(
     [switch]$SkipOBS,
     [switch]$SkipWhatsApp,
     [switch]$SkipOneDriveLogs,
+    [switch]$SkipUwpAppCaches,
+    [switch]$SkipOutlookLogs,
+    [switch]$SkipAppCrashpad,
+    [switch]$SkipDesktopExtras,
+    [switch]$SkipSpotifyBrowser,
+    [switch]$SkipThunderbird,
     
     # Category: Developer Tools
     [switch]$SkipDevCaches,
@@ -256,6 +306,13 @@ param(
     [switch]$SkipAndroidCache,
     [switch]$SkipMaven,
     [switch]$SkipComposer,
+    [switch]$SkipIdeExtensionCache,
+    [switch]$SkipBun,
+    [switch]$SkipDeno,
+    [switch]$SkipPoetry,
+    [switch]$SkipVisualStudioCache,
+    [switch]$SkipGameEngineCache,
+    [switch]$SkipVcpkg,
     
     # Category: Creative Suite
     [switch]$SkipCreativeApps,
@@ -263,6 +320,7 @@ param(
     [switch]$SkipDaVinci,
     [switch]$SkipFigma,
     [switch]$SkipCanva,
+    [switch]$SkipAfterEffectsCache,
     
     # Category: Advanced
     [switch]$SkipAdvanced,
@@ -277,7 +335,9 @@ param(
     [switch]$SkipServiceDumps,
     [switch]$SkipSystemTraces,
     [switch]$SkipDefenderLogs,
-    [switch]$SkipCryptnetCache
+    [switch]$SkipCryptnetCache,
+    [switch]$SkipWslCompact,
+    [switch]$SkipWdiLogs
 )
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -604,6 +664,26 @@ function Get-CleanupTargetsRegistry {
                 Write-Host "    > Purged leftover NVIDIA and AMD GPU driver installer files." -ForegroundColor DarkGray
             }
         },
+        @{
+            Id = "locallowtemp"; Number = 69; Category = "System Caches"; Title = "User LocalLow Temp & WER Queue";
+            Description = "Sandboxed app temp in LocalLow\Temp and user WER queues";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipSystem -or $SkipLocalLowTemp);
+            ScanFunc = { Get-FolderMetrics @("$env:USERPROFILE\AppData\LocalLow\Temp", "$env:LOCALAPPDATA\Microsoft\Windows\WER\ReportQueue", "$env:LOCALAPPDATA\Microsoft\Windows\WER\Temp") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:USERPROFILE\AppData\LocalLow\Temp", "$env:LOCALAPPDATA\Microsoft\Windows\WER\ReportQueue", "$env:LOCALAPPDATA\Microsoft\Windows\WER\Temp")
+                Write-Host "    > Purged LocalLow\Temp and user-mode WER report queues." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "pkgmgrlogs"; Number = 70; Category = "System Caches"; Title = "WinGet & Chocolatey Logs";
+            Description = "WinGet DiagOutputDir traces and Chocolatey log files";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipSystem -or $SkipPkgMgrLogs);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir", "$env:ProgramData\chocolatey\logs") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:LOCALAPPDATA\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir", "$env:ProgramData\chocolatey\logs")
+                Write-Host "    > Purged WinGet diagnostic logs and Chocolatey logs." -ForegroundColor DarkGray
+            }
+        },
 
         # Category 2: Browser Caches
         @{
@@ -688,6 +768,16 @@ function Get-CleanupTargetsRegistry {
                 Write-Host "    > Purged Vivaldi Browser web cache, code cache, and GPU cache." -ForegroundColor DarkGray
             }
         },
+        @{
+            Id = "browsercrashpad"; Number = 71; Category = "Browser Caches"; Title = "Browser Crashpad & Metrics";
+            Description = "Chrome, Edge, and Brave Crashpad reports and BrowserMetrics";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipBrowsers -or $SkipBrowserCrashpad);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\Google\Chrome\User Data\Crashpad\reports", "$env:LOCALAPPDATA\Google\Chrome\User Data\BrowserMetrics", "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Crashpad\reports", "$env:LOCALAPPDATA\Microsoft\Edge\User Data\BrowserMetrics", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data\Crashpad\reports", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data\BrowserMetrics") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:LOCALAPPDATA\Google\Chrome\User Data\Crashpad\reports", "$env:LOCALAPPDATA\Google\Chrome\User Data\BrowserMetrics", "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Crashpad\reports", "$env:LOCALAPPDATA\Microsoft\Edge\User Data\BrowserMetrics", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data\Crashpad\reports", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data\BrowserMetrics")
+                Write-Host "    > Purged browser Crashpad reports and BrowserMetrics." -ForegroundColor DarkGray
+            }
+        },
 
         # Category 3: Game Launchers
         @{
@@ -761,6 +851,16 @@ function Get-CleanupTargetsRegistry {
             PurgeAction = {
                 Clear-CachePaths -Paths @("$env:APPDATA\.minecraft\webcache2", "$env:APPDATA\.minecraft\logs")
                 Write-Host "    > Purged Minecraft Launcher web cache and logs." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "gamelogs"; Number = 72; Category = "Game Launchers"; Title = "Steam & Epic Launcher Logs";
+            Description = "Steam client logs and Epic Games Launcher Saved\Logs";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipGames -or $SkipGameLogs);
+            ScanFunc = { Get-FolderMetrics @("${env:ProgramFiles(x86)}\Steam\logs", "$env:LOCALAPPDATA\EpicGamesLauncher\Saved\Logs") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("${env:ProgramFiles(x86)}\Steam\logs", "$env:LOCALAPPDATA\EpicGamesLauncher\Saved\Logs")
+                Write-Host "    > Purged Steam and Epic Games Launcher logs." -ForegroundColor DarkGray
             }
         },
 
@@ -881,6 +981,66 @@ function Get-CleanupTargetsRegistry {
             PurgeAction = {
                 Clear-CachePaths -Paths @("$env:LOCALAPPDATA\Microsoft\OneDrive\logs")
                 Write-Host "    > Purged OneDrive diagnostic logs." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "uwpappcaches"; Number = 73; Category = "App Caches"; Title = "Xbox & Windows Photos Cache";
+            Description = "Xbox Gaming App and Windows Photos UWP LocalCache";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipMediaApps -or $SkipUwpAppCaches);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\Packages\Microsoft.GamingApp_8wekyb3d8bbwe\LocalCache", "$env:LOCALAPPDATA\Packages\Microsoft.Windows.Photos_8wekyb3d8bbwe\LocalCache") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:LOCALAPPDATA\Packages\Microsoft.GamingApp_8wekyb3d8bbwe\LocalCache", "$env:LOCALAPPDATA\Packages\Microsoft.Windows.Photos_8wekyb3d8bbwe\LocalCache")
+                Write-Host "    > Purged Xbox Gaming App and Windows Photos caches." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "outlooklogs"; Number = 74; Category = "App Caches"; Title = "New Outlook (Olk) Logs";
+            Description = "Microsoft New Outlook client diagnostic logs";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipMediaApps -or $SkipOutlookLogs);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\Microsoft\Olk\logs") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:LOCALAPPDATA\Microsoft\Olk\logs")
+                Write-Host "    > Purged New Outlook diagnostic logs." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "appcrashpad"; Number = 75; Category = "App Caches"; Title = "App & IDE Crashpad Reports";
+            Description = "Discord, Slack, VS Code, and Cursor Crashpad crash reports";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipMediaApps -or $SkipAppCrashpad);
+            ScanFunc = { Get-FolderMetrics @("$env:APPDATA\discord\Crashpad\reports", "$env:APPDATA\Slack\Crashpad\reports", "$env:APPDATA\Code\Crashpad\reports", "$env:APPDATA\Cursor\Crashpad\reports") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:APPDATA\discord\Crashpad\reports", "$env:APPDATA\Slack\Crashpad\reports", "$env:APPDATA\Code\Crashpad\reports", "$env:APPDATA\Cursor\Crashpad\reports")
+                Write-Host "    > Purged Discord, Slack, VS Code, and Cursor Crashpad reports." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "desktopextras"; Number = 76; Category = "App Caches"; Title = "GitHub Desktop & VLC Art Cache";
+            Description = "GitHub Desktop Electron cache and VLC downloaded album art";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipMediaApps -or $SkipDesktopExtras);
+            ScanFunc = { Get-FolderMetrics @("$env:APPDATA\GitHub Desktop\Cache", "$env:APPDATA\GitHub Desktop\Code Cache", "$env:APPDATA\GitHub Desktop\GPUCache", "$env:APPDATA\vlc\art") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:APPDATA\GitHub Desktop\Cache", "$env:APPDATA\GitHub Desktop\Code Cache", "$env:APPDATA\GitHub Desktop\GPUCache", "$env:APPDATA\vlc\art")
+                Write-Host "    > Purged GitHub Desktop and VLC album art caches." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "spotifybrowser"; Number = 86; Category = "App Caches"; Title = "Spotify Browser & GPU Cache";
+            Description = "Spotify embedded Chromium web, code, and GPU caches";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipMediaApps -or $SkipSpotifyBrowser);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\Spotify\Browser\Cache", "$env:LOCALAPPDATA\Spotify\Browser\Code Cache", "$env:LOCALAPPDATA\Spotify\Browser\GPUCache") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:LOCALAPPDATA\Spotify\Browser\Cache", "$env:LOCALAPPDATA\Spotify\Browser\Code Cache", "$env:LOCALAPPDATA\Spotify\Browser\GPUCache")
+                Write-Host "    > Purged Spotify embedded browser and GPU caches." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "thunderbird"; Number = 87; Category = "App Caches"; Title = "Mozilla Thunderbird Cache";
+            Description = "Thunderbird mail cache2 and startupCache across all profiles";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipMediaApps -or $SkipThunderbird);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\Thunderbird\Profiles\*\cache2", "$env:LOCALAPPDATA\Thunderbird\Profiles\*\startupCache") };
+            PurgeAction = {
+                Clear-CachePaths -Wildcard -Paths @("$env:LOCALAPPDATA\Thunderbird\Profiles\*\cache2", "$env:LOCALAPPDATA\Thunderbird\Profiles\*\startupCache")
+                Write-Host "    > Purged Mozilla Thunderbird cache2 and startupCache." -ForegroundColor DarkGray
             }
         },
 
@@ -1086,6 +1246,76 @@ function Get-CleanupTargetsRegistry {
                 Write-Host "    > Purged PHP Composer package cache." -ForegroundColor DarkGray
             }
         },
+        @{
+            Id = "ideextcache"; Number = 77; Category = "Developer Tools"; Title = "IDE Extension VSIXs & Logs";
+            Description = "VS Code, Cursor, and Windsurf CachedExtensionVSIXs and logs";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipDevCaches -or $SkipIdeExtensionCache);
+            ScanFunc = { Get-FolderMetrics @("$env:APPDATA\Code\CachedExtensionVSIXs", "$env:APPDATA\Code\logs", "$env:APPDATA\Cursor\CachedExtensionVSIXs", "$env:APPDATA\Cursor\logs", "$env:APPDATA\Windsurf\CachedExtensionVSIXs", "$env:APPDATA\Windsurf\logs") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:APPDATA\Code\CachedExtensionVSIXs", "$env:APPDATA\Code\logs", "$env:APPDATA\Cursor\CachedExtensionVSIXs", "$env:APPDATA\Cursor\logs", "$env:APPDATA\Windsurf\CachedExtensionVSIXs", "$env:APPDATA\Windsurf\logs")
+                Write-Host "    > Purged IDE CachedExtensionVSIXs and session logs." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "bun"; Number = 78; Category = "Developer Tools"; Title = "Bun Package Cache";
+            Description = "Bun JavaScript runtime global package cache";
+            IsSafePreset = $false; AdminRequired = $false; SkipFlag = [bool]($SkipDevCaches -or $SkipBun);
+            ScanFunc = { Get-FolderMetrics @("$env:USERPROFILE\.bun\install\cache") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:USERPROFILE\.bun\install\cache")
+                Write-Host "    > Purged Bun package cache." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "deno"; Number = 79; Category = "Developer Tools"; Title = "Deno Dependency & Gen Cache";
+            Description = "Deno cached modules and compiled TypeScript artifacts";
+            IsSafePreset = $false; AdminRequired = $false; SkipFlag = [bool]($SkipDevCaches -or $SkipDeno);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\deno\deps", "$env:LOCALAPPDATA\deno\gen") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:LOCALAPPDATA\deno\deps", "$env:LOCALAPPDATA\deno\gen")
+                Write-Host "    > Purged Deno dependency and gen caches." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "poetry"; Number = 80; Category = "Developer Tools"; Title = "Poetry (Python) Cache";
+            Description = "Python Poetry artifact and wheel cache";
+            IsSafePreset = $false; AdminRequired = $false; SkipFlag = [bool]($SkipDevCaches -or $SkipPoetry);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\pypoetry\Cache") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:LOCALAPPDATA\pypoetry\Cache")
+                Write-Host "    > Purged Python Poetry cache." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "vscache"; Number = 81; Category = "Developer Tools"; Title = "Visual Studio MEF & Image Cache";
+            Description = "Visual Studio ComponentModelCache and ImageLibrary caches";
+            IsSafePreset = $false; AdminRequired = $false; SkipFlag = [bool]($SkipDevCaches -or $SkipVisualStudioCache);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\Microsoft\VisualStudio\*\ComponentModelCache", "$env:LOCALAPPDATA\Microsoft\VisualStudio\*\ImageLibrary") };
+            PurgeAction = {
+                Clear-CachePaths -Wildcard -Paths @("$env:LOCALAPPDATA\Microsoft\VisualStudio\*\ComponentModelCache", "$env:LOCALAPPDATA\Microsoft\VisualStudio\*\ImageLibrary")
+                Write-Host "    > Purged Visual Studio ComponentModelCache and ImageLibrary." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "gameenginecache"; Number = 84; Category = "Developer Tools"; Title = "Unreal & Unity UPM Cache";
+            Description = "Unreal Engine DerivedDataCache and Unity UPM package cache";
+            IsSafePreset = $false; AdminRequired = $false; SkipFlag = [bool]($SkipDevCaches -or $SkipGameEngineCache);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\UnrealEngine\Common\DerivedDataCache", "$env:LOCALAPPDATA\Unity\cache") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:LOCALAPPDATA\UnrealEngine\Common\DerivedDataCache", "$env:LOCALAPPDATA\Unity\cache")
+                Write-Host "    > Purged Unreal Engine DerivedDataCache and Unity UPM cache." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "vcpkg"; Number = 85; Category = "Developer Tools"; Title = "vcpkg (C++) Binary & Download Cache";
+            Description = "vcpkg binary archives and downloaded source tarballs";
+            IsSafePreset = $false; AdminRequired = $false; SkipFlag = [bool]($SkipDevCaches -or $SkipVcpkg);
+            ScanFunc = { Get-FolderMetrics @("$env:LOCALAPPDATA\vcpkg\archives", "$env:LOCALAPPDATA\vcpkg\downloads") };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$env:LOCALAPPDATA\vcpkg\archives", "$env:LOCALAPPDATA\vcpkg\downloads")
+                Write-Host "    > Purged vcpkg archives and downloads cache." -ForegroundColor DarkGray
+            }
+        },
 
         # Category 6: Creative Suite
         @{
@@ -1128,6 +1358,16 @@ function Get-CleanupTargetsRegistry {
             PurgeAction = {
                 Clear-CachePaths -Paths @("$env:APPDATA\Canva\Cache", "$env:APPDATA\Canva\Code Cache", "$env:APPDATA\Canva\GPUCache")
                 Write-Host "    > Purged Canva desktop app cache." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "aftereffectscache"; Number = 83; Category = "Creative Suite"; Title = "Adobe After Effects Disk Cache";
+            Description = "After Effects rendered frame Disk Cache directories";
+            IsSafePreset = $true; AdminRequired = $false; SkipFlag = [bool]($SkipCreativeApps -or $SkipAfterEffectsCache);
+            ScanFunc = { Get-FolderMetrics @("$env:APPDATA\Adobe\After Effects\*\Disk Cache", "$env:LOCALAPPDATA\Adobe\After Effects\*\Disk Cache") };
+            PurgeAction = {
+                Clear-CachePaths -Wildcard -Paths @("$env:APPDATA\Adobe\After Effects\*\Disk Cache", "$env:LOCALAPPDATA\Adobe\After Effects\*\Disk Cache")
+                Write-Host "    > Purged Adobe After Effects Disk Cache." -ForegroundColor DarkGray
             }
         },
 
@@ -1427,6 +1667,58 @@ function Get-CleanupTargetsRegistry {
                 }
                 Clear-CachePaths -Paths $paths
                 Write-Host "    > Purged Cryptnet certificate URL cache." -ForegroundColor DarkGray
+            }
+        },
+        @{
+            Id = "wslcompact"; Number = 82; Category = "System Advanced"; Title = "WSL2 Virtual Disk Compaction";
+            Description = "Shuts down WSL2 and compacts ext4.vhdx via diskpart (keeps all files)";
+            IsSafePreset = $false; AdminRequired = $true; SkipFlag = [bool]($SkipAdvanced -or $SkipWslCompact -or (-not $isAdmin));
+            ScanFunc = {
+                if ($isAdmin) {
+                    return (Get-FolderMetrics @("$env:LOCALAPPDATA\Packages\*\LocalState\ext4.vhdx", "$env:LOCALAPPDATA\wsl\*\ext4.vhdx"))
+                }
+                return [PSCustomObject]@{ Bytes = [int64]0; Count = 0; Formatted = "0 B" }
+            };
+            PurgeAction = {
+                $vhdxFiles = @()
+                foreach ($pattern in @("$env:LOCALAPPDATA\Packages\*\LocalState\ext4.vhdx", "$env:LOCALAPPDATA\wsl\*\ext4.vhdx")) {
+                    $found = Get-Item -Path $pattern -Force -ErrorAction SilentlyContinue
+                    if ($found) { $vhdxFiles += $found }
+                }
+                if ($vhdxFiles.Count -gt 0) {
+                    if (Get-Command wsl.exe -ErrorAction SilentlyContinue) { $null = wsl.exe --shutdown 2>&1 }
+                    foreach ($vf in $vhdxFiles) {
+                        if (Get-Command Optimize-VHD -ErrorAction SilentlyContinue) {
+                            try { Optimize-VHD -Path $vf.FullName -Mode Full -ErrorAction Stop } catch { }
+                        } else {
+                            $dpScript = Join-Path $env:TEMP "wsl_compact_$([guid]::NewGuid().ToString('N')).txt"
+                            @(
+                                "select vdisk file=`"$($vf.FullName)`""
+                                "attach vdisk readonly"
+                                "compact vdisk"
+                                "detach vdisk"
+                            ) | Set-Content -LiteralPath $dpScript -Encoding ASCII
+                            $null = diskpart.exe /s $dpScript 2>&1
+                            Remove-Item -LiteralPath $dpScript -Force -ErrorAction SilentlyContinue
+                        }
+                    }
+                    Write-Host "    > Compacted $($vhdxFiles.Count) WSL2 ext4.vhdx virtual disk(s)." -ForegroundColor DarkGray
+                }
+            }
+        },
+        @{
+            Id = "wdilogs"; Number = 88; Category = "System Advanced"; Title = "Windows WDI Diagnostic Logs";
+            Description = "Windows Diagnostic Infrastructure (WDI) .etl/.log files";
+            IsSafePreset = $false; AdminRequired = $true; SkipFlag = [bool]($SkipAdvanced -or $SkipWdiLogs -or (-not $isAdmin));
+            ScanFunc = {
+                if ($isAdmin) {
+                    return (Get-FolderMetrics @("$sysRoot\System32\WDI\LogFiles"))
+                }
+                return [PSCustomObject]@{ Bytes = [int64]0; Count = 0; Formatted = "0 B" }
+            };
+            PurgeAction = {
+                Clear-CachePaths -Paths @("$sysRoot\System32\WDI\LogFiles")
+                Write-Host "    > Purged Windows WDI diagnostic log files." -ForegroundColor DarkGray
             }
         }
     )

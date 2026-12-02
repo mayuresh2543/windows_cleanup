@@ -130,7 +130,7 @@ Clone the repository and run directly from an elevated terminal:
 
 ---
 
-## Cleanup Targets (7 Categories, 68 Granular Targets)
+## Cleanup Targets (7 Categories, 88 Granular Targets)
 
 ### 1. System Caches (`-SkipSystem`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -145,6 +145,8 @@ Clone the repository and run directly from an elevated terminal:
 | **38** | **Microsoft Store LocalCache** | Microsoft Store app download and asset cache | No | `-SkipStoreCache` |
 | **39** | **Windows Font Cache** | Rebuilds `FontCache` service `.dat` databases | **Yes** | `-SkipFontCache` |
 | **40** | **GPU Driver Installers** | Extracted NVIDIA/AMD installer leftovers (`C:\NVIDIA`, `C:\AMD`, `Downloader`) | No | `-SkipGpuInstallers` |
+| **69** | **User LocalLow Temp & WER Queue** | `AppData\LocalLow\Temp` & user WER `ReportQueue`/`Temp` | No | `-SkipLocalLowTemp` |
+| **70** | **WinGet & Chocolatey Logs** | `DiagOutputDir` traces & `%ProgramData%\chocolatey\logs` | No | `-SkipPkgMgrLogs` |
 
 ### 2. Browser Caches (`-SkipBrowsers`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -156,6 +158,7 @@ Clone the repository and run directly from an elevated terminal:
 | **42** | **Edge WebView2 Runtime** | Shared Edge WebView2 web, code, and GPU caches | No | `-SkipWebView2` |
 | **43** | **Opera & Opera GX** | Opera and Opera GX web, code, and GPU caches | No | `-SkipOpera` |
 | **44** | **Vivaldi Browser** | Vivaldi web cache, code cache, GPUCache across all profiles | No | `-SkipVivaldi` |
+| **71** | **Browser Crashpad & Metrics** | Chrome, Edge, Brave `Crashpad\reports` & `BrowserMetrics` | No | `-SkipBrowserCrashpad` |
 
 ### 3. Game Launcher Caches (`-SkipGames`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -167,6 +170,7 @@ Clone the repository and run directly from an elevated terminal:
 | **47** | **Battle.net** | Blizzard Battle.net browser and local cache | No | `-SkipBattleNet` |
 | **48** | **Riot Client** | Riot Games client `Data\Cache` and `Logs` | No | `-SkipRiot` |
 | **49** | **Minecraft Launcher** | `.minecraft\webcache2` and old client logs | No | `-SkipMinecraft` |
+| **72** | **Steam & Epic Launcher Logs** | Steam `logs` & Epic Games Launcher `Saved\Logs` | No | `-SkipGameLogs` |
 
 ### 4. App Caches (Media & Communication) (`-SkipMediaApps`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -182,6 +186,12 @@ Clone the repository and run directly from an elevated terminal:
 | **52** | **OBS Studio** | OBS session logs and `obs-browser\Cache` | No | `-SkipOBS` |
 | **53** | **WhatsApp Desktop** | WhatsApp UWP `LocalCache` media thumbnails | No | `-SkipWhatsApp` |
 | **54** | **OneDrive Logs** | Microsoft OneDrive sync client diagnostic logs | No | `-SkipOneDriveLogs` |
+| **73** | **Xbox & Windows Photos Cache** | `Microsoft.GamingApp` & `Microsoft.Windows.Photos` `LocalCache` | No | `-SkipUwpAppCaches` |
+| **74** | **New Outlook (Olk) Logs** | Microsoft New Outlook client diagnostic logs | No | `-SkipOutlookLogs` |
+| **75** | **App & IDE Crashpad Reports** | Discord, Slack, VS Code, Cursor `Crashpad\reports` | No | `-SkipAppCrashpad` |
+| **76** | **GitHub Desktop & VLC Art Cache** | GitHub Desktop Electron cache & VLC downloaded album art | No | `-SkipDesktopExtras` |
+| **86** | **Spotify Browser & GPU Cache** | Spotify embedded Chromium `Browser` cache | No | `-SkipSpotifyBrowser` |
+| **87** | **Mozilla Thunderbird Cache** | Thunderbird `cache2` and `startupCache` across all profiles | No | `-SkipThunderbird` |
 
 ### 5. Developer Tool Caches (`-SkipDevCaches`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -203,6 +213,13 @@ Clone the repository and run directly from an elevated terminal:
 | **60** | **Android SDK Cache** | Cached Android build/emulator artifacts (`.android\cache`) | No | `-SkipAndroidCache` |
 | **61** | **Maven** | Downloaded Maven dependency jars (`.m2\repository`) | No | `-SkipMaven` |
 | **62** | **Composer (PHP)** | Downloaded PHP package archives (`Composer\cache`) | No | `-SkipComposer` |
+| **77** | **IDE Extension VSIXs & Logs** | VS Code, Cursor, Windsurf `CachedExtensionVSIXs` & `logs` | No | `-SkipIdeExtensionCache` |
+| **78** | **Bun Package Cache** | Bun JavaScript runtime package cache (`.bun\install\cache`) | No | `-SkipBun` |
+| **79** | **Deno Cache** | Deno dependency & compiled caches (`deno\deps`, `deno\gen`) | No | `-SkipDeno` |
+| **80** | **Poetry (Python)** | Python Poetry artifact and wheel cache (`pypoetry\Cache`) | No | `-SkipPoetry` |
+| **81** | **Visual Studio MEF & Image Cache** | Visual Studio `ComponentModelCache` and `ImageLibrary` | No | `-SkipVisualStudioCache` |
+| **84** | **Unreal & Unity UPM Cache** | Unreal `DerivedDataCache` and Unity UPM `cache` | No | `-SkipGameEngineCache` |
+| **85** | **vcpkg (C++) Cache** | vcpkg binary `archives` and `downloads` cache | No | `-SkipVcpkg` |
 
 ### 6. Creative Suite Caches (`-SkipCreativeApps`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -211,6 +228,7 @@ Clone the repository and run directly from an elevated terminal:
 | **28** | **DaVinci Resolve** | `CacheClip` optimized media & timeline scratch renders | No | `-SkipDaVinci` |
 | **63** | **Figma Desktop** | Figma Electron web, code, and GPU caches | No | `-SkipFigma` |
 | **64** | **Canva Desktop** | Canva Electron web, code, and GPU caches | No | `-SkipCanva` |
+| **83** | **Adobe After Effects Disk Cache** | After Effects rendered frame `Disk Cache` directories | No | `-SkipAfterEffectsCache` |
 
 ### 7. System Advanced (`-SkipAdvanced`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -227,6 +245,8 @@ Clone the repository and run directly from an elevated terminal:
 | **66** | **Windows Update & SleepStudy Traces** | `Logs\WindowsUpdate\*.etl`, `System32\SleepStudy\**\*.etl` | **Yes** | `-SkipSystemTraces` |
 | **67** | **Defender Scan History & Logs** | Defender `Support\*.log` and `Scans\History\Results\Resource` | **Yes** | `-SkipDefenderLogs` |
 | **68** | **Cryptnet Certificate URL Cache** | `CryptnetUrlCache\Content` & `MetaData` (User & `systemprofile`) | **Yes** / No | `-SkipCryptnetCache` |
+| **82** | **WSL2 Virtual Disk Compaction** | Runs `wsl --shutdown` & compacts `ext4.vhdx` via `diskpart` | **Yes** | `-SkipWslCompact` |
+| **88** | **Windows WDI Diagnostic Logs** | Windows Diagnostic Infrastructure (`WDI\LogFiles`) | **Yes** | `-SkipWdiLogs` |
 
 ---
 
@@ -312,6 +332,26 @@ Clone the repository and run directly from an elevated terminal:
 | `-SkipSystemTraces` | Skips Windows Update and SleepStudy ETL diagnostic traces. |
 | `-SkipDefenderLogs` | Skips Windows Defender scan history and support logs. |
 | `-SkipCryptnetCache` | Skips Windows Cryptnet certificate URL cache. |
+| `-SkipLocalLowTemp` | Skips User `AppData\LocalLow\Temp` and user-mode WER report queues. |
+| `-SkipPkgMgrLogs` | Skips WinGet diagnostic logs and Chocolatey log files. |
+| `-SkipBrowserCrashpad` | Skips Chrome, Edge, and Brave Crashpad reports and BrowserMetrics. |
+| `-SkipGameLogs` | Skips Steam and Epic Games Launcher diagnostic logs. |
+| `-SkipUwpAppCaches` | Skips Xbox Gaming App and Windows Photos UWP `LocalCache`. |
+| `-SkipOutlookLogs` | Skips New Outlook (`Olk`) diagnostic logs. |
+| `-SkipAppCrashpad` | Skips Discord, Slack, VS Code, and Cursor Crashpad reports. |
+| `-SkipDesktopExtras` | Skips GitHub Desktop cache and VLC album art cache. |
+| `-SkipSpotifyBrowser` | Skips Spotify embedded browser and GPU caches. |
+| `-SkipThunderbird` | Skips Mozilla Thunderbird mail and startup caches. |
+| `-SkipIdeExtensionCache` | Skips VS Code, Cursor, and Windsurf `CachedExtensionVSIXs` and logs. |
+| `-SkipBun` | Skips Bun JavaScript runtime package cache. |
+| `-SkipDeno` | Skips Deno dependency and generated caches. |
+| `-SkipPoetry` | Skips Python Poetry package cache. |
+| `-SkipVisualStudioCache` | Skips Visual Studio MEF `ComponentModelCache` and `ImageLibrary`. |
+| `-SkipGameEngineCache` | Skips Unreal Engine `DerivedDataCache` and Unity UPM cache. |
+| `-SkipVcpkg` | Skips `vcpkg` C++ binary archives and downloads cache. |
+| `-SkipAfterEffectsCache` | Skips Adobe After Effects Disk Cache. |
+| `-SkipWslCompact` | Skips WSL2 `ext4.vhdx` virtual disk compaction. |
+| `-SkipWdiLogs` | Skips Windows Diagnostic Infrastructure (WDI) log files. |
 
 ### Command Examples
 
