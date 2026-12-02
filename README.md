@@ -130,7 +130,7 @@ Clone the repository and run directly from an elevated terminal:
 
 ---
 
-## Cleanup Targets (7 Categories, 36 Granular Targets)
+## Cleanup Targets (7 Categories, 68 Granular Targets)
 
 ### 1. System Caches (`-SkipSystem`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -141,6 +141,10 @@ Clone the repository and run directly from an elevated terminal:
 | **04** | **Explorer Thumbnails & Icons** | Explorer `thumbcache_*.db`, `iconcache_*.db`, `IconCache.db` | No | `-SkipThumbnails` |
 | **05** | **Windows Update Store** | `C:\Windows\SoftwareDistribution\Download` | **Yes** | `-SkipWindowsUpdate` |
 | **06** | **Delivery Optimization** | Windows peer-to-peer update distribution cache | No | `-SkipDeliveryOptimization` |
+| **37** | **Windows INetCache** | `%LOCALAPPDATA%\Microsoft\Windows\INetCache` | No | `-SkipINetCache` |
+| **38** | **Microsoft Store LocalCache** | Microsoft Store app download and asset cache | No | `-SkipStoreCache` |
+| **39** | **Windows Font Cache** | Rebuilds `FontCache` service `.dat` databases | **Yes** | `-SkipFontCache` |
+| **40** | **GPU Driver Installers** | Extracted NVIDIA/AMD installer leftovers (`C:\NVIDIA`, `C:\AMD`, `Downloader`) | No | `-SkipGpuInstallers` |
 
 ### 2. Browser Caches (`-SkipBrowsers`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -148,12 +152,21 @@ Clone the repository and run directly from an elevated terminal:
 | **07** | **Google Chrome** | Chrome web cache, code cache, GPUCache across all profiles | No | `-SkipChrome` |
 | **08** | **Mozilla Firefox** | Firefox `cache2` and `startupCache` across all profiles | No | `-SkipFirefox` |
 | **09** | **Brave Browser** | Brave web cache, code cache, GPUCache across all profiles | No | `-SkipBrave` |
+| **41** | **Microsoft Edge** | Edge web cache, code cache, GPUCache across all profiles | No | `-SkipEdge` |
+| **42** | **Edge WebView2 Runtime** | Shared Edge WebView2 web, code, and GPU caches | No | `-SkipWebView2` |
+| **43** | **Opera & Opera GX** | Opera and Opera GX web, code, and GPU caches | No | `-SkipOpera` |
+| **44** | **Vivaldi Browser** | Vivaldi web cache, code cache, GPUCache across all profiles | No | `-SkipVivaldi` |
 
 ### 3. Game Launcher Caches (`-SkipGames`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
 | :---: | :--- | :--- | :---: | :--- |
 | **10** | **Steam Launcher** | Steam `htmlcache` and `appcache\httpcache` | No | `-SkipSteam` |
 | **11** | **Epic Games Store** | Epic Games Launcher `Saved\webcache*` | No | `-SkipEpic` |
+| **45** | **Ubisoft Connect** | Ubisoft Game Launcher `cache` | No | `-SkipUbisoft` |
+| **46** | **EA App & Origin** | EA Desktop `cache` and Origin `Web Cache` | No | `-SkipEA` |
+| **47** | **Battle.net** | Blizzard Battle.net browser and local cache | No | `-SkipBattleNet` |
+| **48** | **Riot Client** | Riot Games client `Data\Cache` and `Logs` | No | `-SkipRiot` |
+| **49** | **Minecraft Launcher** | `.minecraft\webcache2` and old client logs | No | `-SkipMinecraft` |
 
 ### 4. App Caches (Media & Communication) (`-SkipMediaApps`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -164,6 +177,11 @@ Clone the repository and run directly from an elevated terminal:
 | **15** | **Microsoft Teams** | New & Classic Teams local cache, blob storage & temp files | No | `-SkipTeams` |
 | **16** | **Telegram Desktop** | Downloaded voice notes, images & media previews | No | `-SkipTelegram` |
 | **17** | **Zoom** | Temporary meeting data, telemetry logs & local cache | No | `-SkipZoom` |
+| **50** | **Notion** | Notion Electron web, code, and GPU caches | No | `-SkipNotion` |
+| **51** | **Postman** | Postman Electron web, code, and GPU caches | No | `-SkipPostman` |
+| **52** | **OBS Studio** | OBS session logs and `obs-browser\Cache` | No | `-SkipOBS` |
+| **53** | **WhatsApp Desktop** | WhatsApp UWP `LocalCache` media thumbnails | No | `-SkipWhatsApp` |
+| **54** | **OneDrive Logs** | Microsoft OneDrive sync client diagnostic logs | No | `-SkipOneDriveLogs` |
 
 ### 5. Developer Tool Caches (`-SkipDevCaches`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -177,12 +195,22 @@ Clone the repository and run directly from an elevated terminal:
 | **24** | **Gradle** | Dependency jars & build cache (`.gradle\caches`) | No | `-SkipGradle` |
 | **25** | **Cargo (Rust)** | Registry `.crate` archives (`.cargo\registry\cache`) | No | `-SkipCargo` |
 | **26** | **Go** | Compiler build cache (`go clean -cache`) | No | `-SkipGo` |
+| **55** | **Cursor & Windsurf** | Editor web cache & compiled V8 cached data | No | `-SkipAICodeEditors` |
+| **56** | **uv (Python)** | Astral `uv` wheel & archive cache (`uv cache clean`) | No | `-SkipUv` |
+| **57** | **Scoop** | Downloaded Scoop app archives (`scoop cache rm *`) | No | `-SkipScoop` |
+| **58** | **Docker Build Cache** | Dangling builder layers (`docker builder prune -af`) | No | `-SkipDocker` |
+| **59** | **JetBrains IDEs** | IntelliJ, PyCharm, WebStorm, Rider index caches | No | `-SkipJetBrains` |
+| **60** | **Android SDK Cache** | Cached Android build/emulator artifacts (`.android\cache`) | No | `-SkipAndroidCache` |
+| **61** | **Maven** | Downloaded Maven dependency jars (`.m2\repository`) | No | `-SkipMaven` |
+| **62** | **Composer (PHP)** | Downloaded PHP package archives (`Composer\cache`) | No | `-SkipComposer` |
 
 ### 6. Creative Suite Caches (`-SkipCreativeApps`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
 | :---: | :--- | :--- | :---: | :--- |
 | **27** | **Adobe Common Media Cache** | Conformed audio peaks (`.cfa`/`.pek`) & media cache | No | `-SkipAdobe` |
 | **28** | **DaVinci Resolve** | `CacheClip` optimized media & timeline scratch renders | No | `-SkipDaVinci` |
+| **63** | **Figma Desktop** | Figma Electron web, code, and GPU caches | No | `-SkipFigma` |
+| **64** | **Canva Desktop** | Canva Electron web, code, and GPU caches | No | `-SkipCanva` |
 
 ### 7. System Advanced (`-SkipAdvanced`)
 | # | Target | Scope / Path | Requires Admin | Skip Flag |
@@ -195,6 +223,10 @@ Clone the repository and run directly from an elevated terminal:
 | **34** | **Obsolete OEM Drivers** | Superseded INF packages in DriverStore via `pnputil` | **Yes** | `-SkipDrivers` |
 | **35** | **Windows Search Index** | Resets `SetupCompletedSuccessfully` and rebuilds index | **Yes** | `-SkipSearchIndex` |
 | **36** | **WinSxS Component Store** | `DISM /StartComponentCleanup /ResetBase` *(Opt-in, default No)* | **Yes** | `-SkipDism` |
+| **65** | **Hidden Service Crash Dumps** | `ServiceProfiles` & `systemprofile\AppData\Local\CrashDumps` | **Yes** | `-SkipServiceDumps` |
+| **66** | **Windows Update & SleepStudy Traces** | `Logs\WindowsUpdate\*.etl`, `System32\SleepStudy\**\*.etl` | **Yes** | `-SkipSystemTraces` |
+| **67** | **Defender Scan History & Logs** | Defender `Support\*.log` and `Scans\History\Results\Resource` | **Yes** | `-SkipDefenderLogs` |
+| **68** | **Cryptnet Certificate URL Cache** | `CryptnetUrlCache\Content` & `MetaData` (User & `systemprofile`) | **Yes** / No | `-SkipCryptnetCache` |
 
 ---
 
@@ -248,6 +280,38 @@ Clone the repository and run directly from an elevated terminal:
 | `-SkipDrivers` | Skips scanning and purging superseded OEM drivers via `pnputil`. |
 | `-SkipSearchIndex` | Skips resetting and rebuilding the Windows Search index database. |
 | `-SkipDism` | Skips deep WinSxS component store cleanup (`DISM /ResetBase`). |
+| `-SkipINetCache` | Skips Windows INetCache temporary internet files. |
+| `-SkipStoreCache` | Skips Microsoft Store LocalCache. |
+| `-SkipFontCache` | Skips Windows Font Cache databases. |
+| `-SkipGpuInstallers` | Skips leftover NVIDIA and AMD GPU driver installer folders. |
+| `-SkipEdge` | Skips Microsoft Edge web and code caches. |
+| `-SkipWebView2` | Skips Microsoft Edge WebView2 runtime caches. |
+| `-SkipOpera` | Skips Opera and Opera GX caches. |
+| `-SkipVivaldi` | Skips Vivaldi browser web and code caches. |
+| `-SkipUbisoft` | Skips Ubisoft Connect launcher cache. |
+| `-SkipEA` | Skips EA App and Origin web caches. |
+| `-SkipBattleNet` | Skips Battle.net launcher cache. |
+| `-SkipRiot` | Skips Riot Client cache and logs. |
+| `-SkipMinecraft` | Skips Minecraft Launcher web cache and logs. |
+| `-SkipNotion` | Skips Notion desktop app cache. |
+| `-SkipPostman` | Skips Postman desktop app cache. |
+| `-SkipOBS` | Skips OBS Studio logs and browser source cache. |
+| `-SkipWhatsApp` | Skips WhatsApp Desktop local cache. |
+| `-SkipOneDriveLogs` | Skips OneDrive diagnostic logs. |
+| `-SkipAICodeEditors` | Skips Cursor and Windsurf editor caches. |
+| `-SkipUv` | Skips Python `uv` package cache. |
+| `-SkipScoop` | Skips Scoop installer cache. |
+| `-SkipDocker` | Skips Docker builder/buildx cache. |
+| `-SkipJetBrains` | Skips JetBrains IDEs caches. |
+| `-SkipAndroidCache` | Skips Android SDK and emulator cache. |
+| `-SkipMaven` | Skips Maven local repository cache. |
+| `-SkipComposer` | Skips PHP Composer package cache. |
+| `-SkipFigma` | Skips Figma desktop app cache. |
+| `-SkipCanva` | Skips Canva desktop app cache. |
+| `-SkipServiceDumps` | Skips hidden Windows service and SYSTEM crash dumps. |
+| `-SkipSystemTraces` | Skips Windows Update and SleepStudy ETL diagnostic traces. |
+| `-SkipDefenderLogs` | Skips Windows Defender scan history and support logs. |
+| `-SkipCryptnetCache` | Skips Windows Cryptnet certificate URL cache. |
 
 ### Command Examples
 
